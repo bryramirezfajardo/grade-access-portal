@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Grade Access Portal</title>
     <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
@@ -45,7 +45,7 @@
             <!-- Tabs for Login / Register -->
             <div class="flex border-b border-slate-200 bg-slate-50">
                 <button onclick="switchTab('login')" id="tabLoginBtn" class="flex-1 py-3 text-sm font-semibold text-blue-600 border-b-2 border-blue-600 transition">Login</button>
-                <button onclick="switchTab('register')" id="tabRegisterBtn" class="flex-1 py-3 text-sm font-semibold text-slate-500 hover:text-slate-700 transition">Magparehistro</button>
+                <button onclick="switchTab('register')" id="tabRegisterBtn" class="flex-1 py-3 text-sm font-semibold text-slate-500 hover:text-slate-700 transition">Unang Login</button>
             </div>
 
             <div class="p-6">
@@ -79,51 +79,33 @@
 
                 <!-- REGISTRATION FORM -->
                 <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-4" style="display: none;">
+                    <p class="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-3">Para sa unang beses na pag-login. Ibibigay ng adviser ang iyong <b>activation code</b>. Gumagana lang ito nang isang beses.</p>
                     <div>
                         <label class="block text-sm font-medium text-slate-700 mb-1">Learner Reference Number (LRN)</label>
-                        <input type="text" id="regLrn" required placeholder="12-Digit LRN" maxlength="12"
+                        <input type="text" id="regLrn" required placeholder="12-Digit LRN" maxlength="12" inputmode="numeric" autocomplete="off"
                             class="w-full px-4 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Buong Pangalan (Full Name)</label>
-                        <input type="text" id="regName" required placeholder="Apelyido, Pangalan M.I."
-                            class="w-full px-4 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                    </div>
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-sm font-medium text-slate-700 mb-1">Grade Level</label>
-                            <select id="regGrade" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                                <option value="Grade 9">Grade 9</option>
-                                <option value="Grade 10">Grade 10</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-slate-700 mb-1">Seksiyon</label>
-                            <input type="text" id="regSection" required placeholder="Hal. Rizal"
-                                class="w-full px-4 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                        </div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Activation Code (mula sa adviser)</label>
+                        <input type="text" id="regCode" required placeholder="Hal. K7M2QX9A" maxlength="12" autocomplete="off" style="text-transform:uppercase"
+                            class="w-full px-4 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none font-mono">
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Pangalan ng Adviser</label>
-                        <input type="text" id="regAdviser" required placeholder="Hal. Sir Bryan Fajardo"
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Gumawa ng Password (hindi bababa sa 8 characters)</label>
+                        <input type="password" id="regPass" required minlength="8" maxlength="100" autocomplete="new-password"
                             class="w-full px-4 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Password</label>
-                        <input type="password" id="regPass" required placeholder="Gumawa ng password"
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Ulitin ang Password</label>
+                        <input type="password" id="regPass2" required minlength="8" maxlength="100" autocomplete="new-password"
                             class="w-full px-4 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
                     </div>
                     <button type="submit" id="regBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-xl shadow-md transition">
-                        Magparehistro
+                        I-activate ang Account
                     </button>
                 </form>
 
-                <!-- Demo Mode Toggle -->
-                <div class="mt-6 pt-4 border-t border-slate-100 text-center">
-                    <button onclick="enableDemoMode()" class="text-xs text-blue-600 hover:underline font-medium">
-                        <i class="fa-solid fa-flask"></i> Subukan ang Demo Mode (Class Record Sample Data)
-                    </button>
-                </div>
+                
             </div>
         </div>
 
@@ -164,8 +146,10 @@
 
     <!-- JavaScript Application Logic -->
     <script>
-        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxaCrGVoRd2LT6Ytwu3o97YU2QgL4v7HbkZrYSR1MwbtFj0MDifqsLi8qZ3KoXcC4EtwQ/exec";
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxn0Ts06XgPlUL1WHHGTKOJFvwSTDsZV_TezT_Bhv-egxP2-zJTYfz1sAM4tG8EAsWmvg/exec";
         let currentStudent = null;
+        let sessionToken = ""; // nasa memory lang; hindi isinasave sa localStorage
+        const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
         let activeQuarter = 1;
 
         function switchTab(tab) {
@@ -188,8 +172,8 @@
             } else {
                 loginForm.style.display = 'none';
                 registerForm.style.display = 'block';
-                authTitle.innerText = "Magrehistro sa Portal";
-                authSubtitle.innerText = "Ilagay ang iyong mga detalye upang makapagrehistro";
+                authTitle.innerText = "I-activate ang Account";
+                authSubtitle.innerText = "Ilagay ang LRN at activation code mula sa adviser";
                 tabRegisterBtn.style.color = "#059669";
                 tabRegisterBtn.style.borderBottom = "2px solid #059669";
                 tabLoginBtn.style.color = "#64748b";
@@ -200,7 +184,7 @@
         async function handleLogin(e) {
             e.preventDefault();
             const lrn = document.getElementById('loginLrn').value.trim();
-            const pass = document.getElementById('loginPass').value.trim();
+            const pass = document.getElementById('loginPass').value;
 
             try {
                 const res = await fetch(SCRIPT_URL, {
@@ -211,6 +195,7 @@
                 const data = await res.json();
 
                 if (data.success) {
+                    sessionToken = data.token;
                     currentStudent = data.student;
                     if (!currentStudent.grades) currentStudent.grades = { 1: null, 2: null, 3: null };
                     showDashboard();
@@ -218,38 +203,37 @@
                     alert(data.message || "Maling LRN o Password.");
                 }
             } catch (err) {
-                alert("Error connecting to database: " + err.message);
+                console.error(err);
+                alert("Hindi makakonekta sa server. Subukan muli mamaya.");
             }
         }
 
         async function handleRegister(e) {
             e.preventDefault();
-            const newStudent = {
-                lrn: document.getElementById('regLrn').value.trim(),
-                name: document.getElementById('regName').value.trim(),
-                gradeLevel: document.getElementById('regGrade').value,
-                section: document.getElementById('regSection').value.trim(),
-                adviser: document.getElementById('regAdviser').value.trim(),
-                password: document.getElementById('regPass').value.trim(),
-                grades: { 1: null, 2: null, 3: null }
-            };
-
+            const pass = document.getElementById('regPass').value;
+            if (pass !== document.getElementById('regPass2').value) {
+                alert("Hindi magkapareho ang dalawang password.");
+                return;
+            }
+            const lrn = document.getElementById('regLrn').value.trim();
             try {
                 const res = await fetch(SCRIPT_URL, {
                     method: 'POST',
                     headers: { "Content-Type": "text/plain;charset=utf-8" },
-                    body: JSON.stringify({ action: 'register', student: newStudent })
+                    body: JSON.stringify({ action: 'register', lrn: lrn, code: document.getElementById('regCode').value.trim(), password: pass })
                 });
                 const data = await res.json();
                 if (data.success) {
-                    alert("Registration successful! Maaari ka nang mag-login.");
+                    alert("Na-activate na ang account. Maaari ka nang mag-login.");
+                    document.getElementById('registerForm').reset();
                     switchTab('login');
-                    document.getElementById('loginLrn').value = newStudent.lrn;
+                    document.getElementById('loginLrn').value = lrn;
                 } else {
-                    alert(data.message || "Registration failed.");
+                    alert(data.message || "Hindi nagtagumpay ang activation.");
                 }
             } catch (err) {
-                alert("Error: " + err.message);
+                console.error(err);
+                alert("Hindi makakonekta sa server. Subukan muli mamaya.");
             }
         }
 
@@ -278,7 +262,7 @@
                 const res = await fetch(SCRIPT_URL, {
                     method: 'POST',
                     headers: { "Content-Type": "text/plain;charset=utf-8" },
-                    body: JSON.stringify({ action: 'getGrades', lrn: lrn, term: term })
+                    body: JSON.stringify({ action: 'getGrades', token: sessionToken, term: term })
                 });
                 const data = await res.json();
 
@@ -290,24 +274,22 @@
                     const parsed = parseRowToGrades(data.scoresData, data.hpsData);
                     currentStudent.grades[term] = parsed;
                     if (!parsed) {
-                        if (data.hpsData === undefined) {
-                            currentStudent.gradeErrors[term] = "Walang hpsData sa sagot ng server: luma pa ang naka-deploy na Apps Script. I-redeploy ang bagong Code.gs gamit ang Version: New version.";
-                        } else if (data.hpsData === null) {
-                            currentStudent.gradeErrors[term] = "Hindi nahanap ng Apps Script ang HPS row sa worksheet na '" + (data.sheetName || "") + "' (row ng estudyante: " + data.matchedRow + "). Dapat may row na 'MALE' o 'FEMALE' sa Column B na may numerong Total sa Column H.";
-                        } else {
-                            currentStudent.gradeErrors[term] = "Kulang ang bilang ng column sa row (kailangan ang A hanggang AA).";
-                        }
+                        currentStudent.gradeErrors[term] = "Hindi mabasa ang class record para sa term na ito. Makipag-ugnayan sa iyong adviser.";
                     }
+                } else if (data.code === 'SESSION') {
+                    logout();
+                    alert(data.message || "Nag-expire ang session. Mag-login muli.");
+                    return;
                 } else {
                     currentStudent.grades[term] = null;
-                    currentStudent.gradeErrors[term] = (data.message || "Walang nakuhang marka mula sa server.") + (data.hint ? " " + data.hint : "");
+                    currentStudent.gradeErrors[term] = data.message || "Walang nakuhang marka mula sa server.";
                 }
             } catch (err) {
                 console.log("Error fetching grades: ", err);
                 if (!currentStudent.grades) currentStudent.grades = {};
                 if (!currentStudent.gradeErrors) currentStudent.gradeErrors = {};
                 currentStudent.grades[term] = null;
-                currentStudent.gradeErrors[term] = "Error sa koneksyon sa database: " + err.message;
+                currentStudent.gradeErrors[term] = "Hindi makakonekta sa server. Subukan muli mamaya.";
             }
 
             renderBreakdown();
@@ -396,7 +378,13 @@
         }
 
         function logout() {
+            if (sessionToken) {
+                const t = sessionToken;
+                fetch(SCRIPT_URL, { method: 'POST', headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: 'logout', token: t }) }).catch(() => {});
+            }
+            sessionToken = "";
             currentStudent = null;
+            document.getElementById('loginPass').value = '';
             document.getElementById('dashboardView').classList.add('hidden');
             document.getElementById('authView').classList.remove('hidden');
             document.getElementById('navLogoutBtn').classList.add('hidden');
@@ -426,7 +414,7 @@
                         <i class="fa-solid fa-folder-open text-4xl mb-3 text-slate-300"></i>
                         <p class="font-medium text-slate-600">Wala pang nakatalang marka para sa Term/Quarter na ito.</p>
                         <p class="text-xs text-slate-400 mt-1">Lalabas dito ang iyong bawat Written Work, Performance Task, at Exam kapag na-encode na ng guro.</p>
-                        ${(currentStudent && currentStudent.gradeErrors && currentStudent.gradeErrors[activeQuarter]) ? `<p class="text-xs text-rose-500 mt-4 max-w-xl mx-auto bg-rose-50 border border-rose-100 rounded-lg p-3 text-left"><i class="fa-solid fa-triangle-exclamation"></i> Detalye ng problema: ${currentStudent.gradeErrors[activeQuarter]}</p>` : ''}
+                        ${(currentStudent && currentStudent.gradeErrors && currentStudent.gradeErrors[activeQuarter]) ? `<p class="text-xs text-rose-500 mt-4 max-w-xl mx-auto bg-rose-50 border border-rose-100 rounded-lg p-3 text-left"><i class="fa-solid fa-triangle-exclamation"></i> Detalye ng problema: ${esc(currentStudent.gradeErrors[activeQuarter])}</p>` : ''}
                     </div>`;
                 return;
             }
@@ -463,7 +451,7 @@
             container.innerHTML = `
                 <div class="bg-gradient-to-r from-blue-900 to-indigo-800 rounded-2xl p-6 text-white shadow-lg flex flex-col md:flex-row justify-between items-center gap-6">
                     <div>
-                        <span class="bg-blue-700/60 text-blue-200 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider">${termData.subject || 'Araling Panlipunan'}</span>
+                        <span class="bg-blue-700/60 text-blue-200 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider">${esc(termData.subject || 'Araling Panlipunan')}</span>
                         <h3 class="text-xl font-bold mt-2">Kasalukuyang Summary ng Marka</h3>
                         <p class="text-xs text-blue-200 mt-1">Computed Initial Grade: <span class="font-mono font-bold text-white">${termData.initialGrade}</span></p>
                         ${teMissing ? `<p class="text-xs text-amber-300 mt-1"><i class="fa-solid fa-circle-info"></i> Hindi pa kasama ang Term Exam sa kasalukuyang marka.</p>` : ''}
