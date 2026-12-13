@@ -3,145 +3,220 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b2150">
     <title>Student Grade Access Portal</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+        .app-bg {
+            background:
+                radial-gradient(circle at 15% -10%, rgba(255,255,255,.14), transparent 45%),
+                radial-gradient(circle at 90% 10%, rgba(245,179,1,.10), transparent 35%),
+                linear-gradient(180deg, #0b2150 0, #1d4ed8 300px, #eef2f8 300px);
+            background-color: #eef2f8;
+            background-repeat: no-repeat;
+        }
+        .hero-panel {
+            background:
+                radial-gradient(circle at 100% 0, rgba(255,255,255,.16), transparent 50%),
+                radial-gradient(circle at 0 100%, rgba(245,179,1,.18), transparent 45%),
+                linear-gradient(160deg, #0b2150, #1d4ed8);
+        }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+        @keyframes ringIn { from { stroke-dashoffset: 364.4; } }
+        .fade-up { animation: fadeUp .5s ease both; }
+        .ring-arc { animation: ringIn 1s ease-out both; }
+        @media (prefers-reduced-motion: reduce) { .fade-up, .ring-arc { animation: none; } }
+
+        .field { width: 100%; padding: .8rem 1rem .8rem 2.7rem; border: 1px solid #cbd5e1; border-radius: .9rem; background: #f8fafc; color: #1e293b; transition: border-color .15s, box-shadow .15s, background .15s; }
+        .field.noicon { padding-left: 1rem; }
+        .field:focus { outline: none; border-color: #2563eb; background: #fff; box-shadow: 0 0 0 4px rgba(37,99,235,.15); }
+        .field-icon { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: #94a3b8; pointer-events: none; }
+        .lbl { display: block; font-size: .8rem; font-weight: 700; color: #334155; margin-bottom: .35rem; }
+        .btn-primary { width: 100%; padding: .85rem 1rem; border-radius: .9rem; font-weight: 700; color: #fff; background: linear-gradient(135deg, #2563eb, #4338ca); box-shadow: 0 10px 22px -8px rgba(37,99,235,.6); transition: transform .15s, box-shadow .15s; display: flex; align-items: center; justify-content: center; gap: .5rem; }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 14px 26px -8px rgba(37,99,235,.7); }
+        .btn-green { background: linear-gradient(135deg, #059669, #0d9488); box-shadow: 0 10px 22px -8px rgba(5,150,105,.6); }
+        .tab-btn { flex: 1; padding: .6rem .5rem; border-radius: .75rem; font-weight: 700; font-size: .85rem; color: #64748b; transition: all .15s; }
+        .tab-btn.on { background: #fff; color: #1d4ed8; box-shadow: 0 2px 8px rgba(15,42,95,.15); }
+        .quarter-tab { padding: .6rem 1.15rem; border-radius: .85rem; font-weight: 700; font-size: .85rem; white-space: nowrap; color: #475569; background: #fff; border: 1px solid #e2e8f0; transition: all .15s; }
+        .quarter-tab:hover { background: #f8fafc; }
+        .quarter-tab.on { background: #1d4ed8; color: #fff; border-color: #1d4ed8; box-shadow: 0 8px 18px -6px rgba(29,78,216,.6); }
+        .bar { height: 6px; border-radius: 99px; background: #e2e8f0; overflow: hidden; }
+        .bar > i { display: block; height: 100%; border-radius: 99px; }
+        .note { font-size: .75rem; color: #475569; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: .9rem; padding: .75rem .9rem; line-height: 1.5; }
+    </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col justify-between">
+<body class="app-bg text-slate-800 antialiased min-h-screen flex flex-col justify-between">
 
     <!-- Navbar -->
-    <header class="bg-blue-700 text-white shadow-md sticky top-0 z-50">
-        <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
-            <div class="flex items-center space-x-3">
-                <div class="bg-white text-blue-700 p-2 rounded-lg font-bold shadow">
+    <header class="text-white">
+        <div class="max-w-6xl mx-auto px-4 py-5 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="bg-white text-blue-700 w-11 h-11 rounded-2xl grid place-items-center shadow-lg">
                     <i class="fa-solid fa-graduation-cap text-xl"></i>
                 </div>
                 <div>
-                    <h1 class="font-bold text-lg leading-tight">Student Grade Access Portal</h1>
-                    <p class="text-xs text-blue-200">DepEd Class Record Breakdown View</p>
+                    <h1 class="font-extrabold text-lg leading-tight tracking-tight">Student Grade Access Portal</h1>
+                    <p class="text-xs text-blue-200">Grade 9 &middot; DepEd Class Record Breakdown</p>
                 </div>
             </div>
-            <div class="flex items-center space-x-2">
-                <button id="navLogoutBtn" onclick="logout()" class="hidden bg-rose-600 hover:bg-rose-500 px-3 py-2 rounded-lg text-sm transition flex items-center space-x-1">
-                    <i class="fa-solid fa-right-from-bracket"></i>
-                    <span>Logout</span>
-                </button>
-            </div>
+            <button id="navLogoutBtn" onclick="logout()" class="hidden bg-white/10 hover:bg-white/20 border border-white/25 px-4 py-2 rounded-xl text-sm font-semibold transition items-center gap-2">
+                <i class="fa-solid fa-right-from-bracket"></i><span>Log out</span>
+            </button>
         </div>
     </header>
 
     <!-- Main Container -->
-    <main class="max-w-6xl w-full mx-auto px-4 py-8 flex-grow">
+    <main class="max-w-6xl w-full mx-auto px-4 pt-4 pb-10 flex-grow">
 
         <!-- LOGIN & REGISTRATION VIEW -->
-        <div id="authView" class="max-w-md mx-auto bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-100">
-            <div class="bg-gradient-to-r from-blue-600 to-indigo-700 p-6 text-white text-center">
-                <h2 id="authTitle" class="text-2xl font-bold">Mag-login sa Portal</h2>
-                <p id="authSubtitle" class="text-blue-100 text-sm mt-1">Ilagay ang LRN para makita ang detalyadong marka</p>
-            </div>
+        <div id="authView" class="max-w-4xl mx-auto fade-up">
+            <div class="grid md:grid-cols-5 rounded-3xl overflow-hidden shadow-2xl shadow-blue-950/25 bg-white">
 
-            <!-- Tabs for Login / Register -->
-            <div class="flex border-b border-slate-200 bg-slate-50">
-                <button onclick="switchTab('login')" id="tabLoginBtn" class="flex-1 py-3 text-sm font-semibold text-blue-600 border-b-2 border-blue-600 transition">Login</button>
-                <button onclick="switchTab('register')" id="tabRegisterBtn" class="flex-1 py-3 text-sm font-semibold text-slate-500 hover:text-slate-700 transition">Unang Login</button>
-            </div>
+                <aside class="hero-panel md:col-span-2 text-white p-7 md:p-9 flex flex-col justify-between gap-8">
+                    <div>
+                        <span class="inline-flex items-center gap-2 text-xs font-bold bg-white/15 border border-white/25 rounded-full px-3 py-1"><i class="fa-solid fa-shield-halved"></i> Private &amp; secure</span>
+                        <h2 class="text-2xl md:text-3xl font-extrabold leading-tight mt-4">Check your grades, anytime.</h2>
+                        <p class="text-blue-100 text-sm mt-2">See your scores for every quarter, straight from your teacher's class record.</p>
+                    </div>
+                    <ul class="hidden md:block space-y-3 text-sm text-blue-50">
+                        <li class="flex items-start gap-3"><i class="fa-solid fa-pen-to-square mt-0.5 text-amber-300"></i><span>Written Work, Performance Tasks and Exams in one place</span></li>
+                        <li class="flex items-start gap-3"><i class="fa-solid fa-chart-simple mt-0.5 text-amber-300"></i><span>Your transmuted grade and how it was computed</span></li>
+                        <li class="flex items-start gap-3"><i class="fa-solid fa-lock mt-0.5 text-amber-300"></i><span>Only you can see your grades. Never share your password.</span></li>
+                    </ul>
+                </aside>
 
-            <div class="p-6">
-                <!-- LOGIN FORM -->
-                <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
-                    <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Learner Reference Number (LRN)</label>
-                        <div class="relative">
-                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
-                                <i class="fa-solid fa-id-card"></i>
-                            </span>
-                            <input type="text" id="loginLrn" required placeholder="Hal. 123456789012" maxlength="12"
-                                class="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none text-slate-700">
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Password</label>
-                        <div class="relative">
-                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
-                                <i class="fa-solid fa-lock"></i>
-                            </span>
-                            <input type="password" id="loginPass" required placeholder="••••••••"
-                                class="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none text-slate-700">
-                        </div>
-                    </div>
-                    <button type="submit" id="loginBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl shadow-md transition flex items-center justify-center space-x-2">
-                        <span>Tingnan ang Detailed Scores</span>
-                        <i class="fa-solid fa-arrow-right"></i>
-                    </button>
-                    <p class="text-center text-sm"><a href="#" onclick="switchTab('reset');return false;" class="text-blue-600 hover:underline">Nakalimutan ang password?</a></p>
-                </form>
+                <section class="md:col-span-3 p-6 sm:p-9">
+                    <h2 id="authTitle" class="text-2xl font-extrabold text-slate-900">Log in to the portal</h2>
+                    <p id="authSubtitle" class="text-slate-500 text-sm mt-1">Enter your LRN and password to see your scores</p>
 
-                <!-- FORGOT PASSWORD FORM -->
-                <form id="resetForm" onsubmit="handleResetRequest(event)" class="space-y-4" style="display: none;">
-                    <p class="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-3">Ilagay ang iyong LRN. Ipapadala ang kahilingan sa adviser. Kapag naaprubahan, bibigyan ka niya ng <b>bagong activation code</b> na gagamitin mo sa <b>Unang Login</b> para gumawa ng bagong password.</p>
-                    <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Learner Reference Number (LRN)</label>
-                        <input type="text" id="resetLrn" required placeholder="12-Digit LRN" maxlength="12" inputmode="numeric" autocomplete="off"
-                            class="w-full px-4 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    <div class="flex bg-slate-100 p-1 rounded-2xl mt-5">
+                        <button onclick="switchTab('login')" id="tabLoginBtn" class="tab-btn on">Log in</button>
+                        <button onclick="switchTab('register')" id="tabRegisterBtn" class="tab-btn">Register</button>
                     </div>
-                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl shadow-md transition">Ipadala ang Kahilingan</button>
-                    <p class="text-center text-sm"><a href="#" onclick="switchTab('login');return false;" class="text-slate-500 hover:underline">Bumalik sa Login</a></p>
-                </form>
 
-                <!-- REGISTRATION FORM -->
-                <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-4" style="display: none;">
-                    <p class="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-3">Para sa unang beses na pag-login. Ibibigay ng adviser ang iyong <b>activation code</b>. Gumagana lang ito nang isang beses.</p>
-                    <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Learner Reference Number (LRN)</label>
-                        <input type="text" id="regLrn" required placeholder="12-Digit LRN" maxlength="12" inputmode="numeric" autocomplete="off"
-                            class="w-full px-4 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Activation Code (mula sa adviser)</label>
-                        <input type="text" id="regCode" required placeholder="Hal. K7M2QX9A" maxlength="12" autocomplete="off" style="text-transform:uppercase"
-                            class="w-full px-4 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none font-mono">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Gumawa ng Password (hindi bababa sa 8 characters)</label>
-                        <input type="password" id="regPass" required minlength="8" maxlength="100" autocomplete="new-password"
-                            class="w-full px-4 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Ulitin ang Password</label>
-                        <input type="password" id="regPass2" required minlength="8" maxlength="100" autocomplete="new-password"
-                            class="w-full px-4 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                    </div>
-                    <button type="submit" id="regBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-xl shadow-md transition">
-                        I-activate ang Account
-                    </button>
-                </form>
+                    <div class="mt-5">
+                        <!-- LOGIN FORM -->
+                        <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+                            <div>
+                                <label class="lbl" for="loginLrn">Learner Reference Number (LRN)</label>
+                                <div class="relative">
+                                    <i class="fa-solid fa-id-card field-icon"></i>
+                                    <input type="text" id="loginLrn" required placeholder="e.g. 123456789012" maxlength="12" inputmode="numeric" autocomplete="username" class="field">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="lbl" for="loginPass">Password</label>
+                                <div class="relative">
+                                    <i class="fa-solid fa-lock field-icon"></i>
+                                    <input type="password" id="loginPass" required placeholder="Your password" autocomplete="current-password" class="field">
+                                </div>
+                            </div>
+                            <button type="submit" id="loginBtn" class="btn-primary"><span>View my scores</span><i class="fa-solid fa-arrow-right"></i></button>
+                            <p class="text-center text-sm"><a href="#" onclick="switchTab('reset');return false;" class="text-blue-600 font-semibold hover:underline">Forgot your password?</a></p>
+                        </form>
 
-                
+                        <!-- FORGOT PASSWORD FORM -->
+                        <form id="resetForm" onsubmit="handleResetRequest(event)" class="space-y-4" style="display: none;">
+                            <p class="note">Enter your LRN. Your request will be sent to your Subject Teacher. Once approved, your Subject Teacher will give you a <b>new activation code</b>. Use it on the <b>Register</b> tab, under <b>Have an activation code?</b>, to create a new password.</p>
+                            <div>
+                                <label class="lbl" for="resetLrn">Learner Reference Number (LRN)</label>
+                                <input type="text" id="resetLrn" required placeholder="12-digit LRN" maxlength="12" inputmode="numeric" autocomplete="off" class="field noicon">
+                            </div>
+                            <button type="submit" class="btn-primary">Send request</button>
+                            <p class="text-center text-sm"><a href="#" onclick="switchTab('login');return false;" class="text-slate-500 font-semibold hover:underline">Back to log in</a></p>
+                        </form>
+
+                        <!-- SIGN-UP FORM (needs the teacher's approval) -->
+                        <form id="signupForm" onsubmit="handleSignup(event)" class="space-y-4" style="display: none;">
+                            <p class="note">Fill in your details. Your Subject Teacher will check and <b>approve</b> your registration. You can log in after that.</p>
+                            <div>
+                                <label class="lbl" for="suSection">Section</label>
+                                <select id="suSection" required class="field noicon">
+                                    <option value="" disabled selected>Choose your section</option>
+                                    <option>PERAS</option>
+                                    <option>STE A</option>
+                                    <option>STE B</option>
+                                    <option>STE C</option>
+                                    <option>SPJ B</option>
+                                    <option>CASTAÑAS</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="lbl" for="suName">Full name</label>
+                                <input type="text" id="suName" required placeholder="Surname, First name Middle name" maxlength="80" autocomplete="off" class="field noicon">
+                                <p class="text-xs text-slate-400 mt-1">Example: Dela Cruz, Juan Alonzo</p>
+                            </div>
+                            <div>
+                                <label class="lbl" for="suLrn">Learner Reference Number (LRN)</label>
+                                <input type="text" id="suLrn" required placeholder="12-digit LRN" maxlength="12" inputmode="numeric" autocomplete="off" class="field noicon">
+                            </div>
+                            <div>
+                                <label class="lbl" for="suPass">Create a password (at least 8 characters)</label>
+                                <input type="password" id="suPass" required minlength="8" maxlength="100" autocomplete="new-password" class="field noicon">
+                            </div>
+                            <div>
+                                <label class="lbl" for="suPass2">Confirm password</label>
+                                <input type="password" id="suPass2" required minlength="8" maxlength="100" autocomplete="new-password" class="field noicon">
+                            </div>
+                            <button type="submit" id="suBtn" class="btn-primary btn-green">Submit registration</button>
+                            <p class="text-center text-sm"><a href="#" onclick="switchTab('code');return false;" class="text-blue-600 font-semibold hover:underline">Have an activation code?</a></p>
+                        </form>
+
+                        <!-- ACTIVATION CODE FORM -->
+                        <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-4" style="display: none;">
+                            <p class="note">Use the <b>activation code</b> your Subject Teacher gave you. It works only once.</p>
+                            <div>
+                                <label class="lbl" for="regLrn">Learner Reference Number (LRN)</label>
+                                <input type="text" id="regLrn" required placeholder="12-digit LRN" maxlength="12" inputmode="numeric" autocomplete="off" class="field noicon">
+                            </div>
+                            <div>
+                                <label class="lbl" for="regCode">Activation code (from your Subject Teacher)</label>
+                                <input type="text" id="regCode" required placeholder="e.g. K7M2QX9A" maxlength="12" autocomplete="off" style="text-transform:uppercase; letter-spacing:.12em" class="field noicon font-mono">
+                            </div>
+                            <div>
+                                <label class="lbl" for="regPass">Create a password (at least 8 characters)</label>
+                                <input type="password" id="regPass" required minlength="8" maxlength="100" autocomplete="new-password" class="field noicon">
+                            </div>
+                            <div>
+                                <label class="lbl" for="regPass2">Confirm password</label>
+                                <input type="password" id="regPass2" required minlength="8" maxlength="100" autocomplete="new-password" class="field noicon">
+                            </div>
+                            <button type="submit" id="regBtn" class="btn-primary btn-green">Activate my account</button>
+                            <p class="text-center text-sm"><a href="#" onclick="switchTab('register');return false;" class="text-slate-500 font-semibold hover:underline">Back to Register</a></p>
+                        </form>
+                    </div>
+                </section>
             </div>
         </div>
 
         <!-- DASHBOARD VIEW (CLASS RECORD BREAKDOWN) -->
         <div id="dashboardView" class="hidden space-y-6">
             <!-- Student Profile Card -->
-            <div class="bg-white rounded-2xl shadow-md p-6 border border-slate-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                <div>
-                    <span id="studentGradeSec" class="bg-blue-100 text-blue-800 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider">Grade 9 - Peras</span>
-                    <h2 id="studentNameDisplay" class="text-2xl font-bold text-slate-900 mt-1">Bagasan, Raidon Magnus Gamboa</h2>
-                    <p class="text-sm text-slate-500">LRN: <span id="studentLrnDisplay" class="font-mono font-medium text-slate-700">123456789012</span></p>
+            <div class="bg-white rounded-3xl shadow-xl shadow-blue-950/10 p-5 sm:p-7 flex flex-col md:flex-row md:items-center gap-5 fade-up">
+                <div id="studentInitials" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white grid place-items-center text-xl font-extrabold shadow-lg shrink-0">--</div>
+                <div class="flex-1 min-w-0">
+                    <span id="studentGradeSec" class="inline-block bg-blue-50 text-blue-700 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Grade 9</span>
+                    <h2 id="studentNameDisplay" class="text-2xl font-extrabold text-slate-900 mt-1.5 break-words">&mdash;</h2>
+                    <p class="text-sm text-slate-500">LRN: <span id="studentLrnDisplay" class="font-mono font-semibold text-slate-700">&mdash;</span></p>
                 </div>
-                <div class="bg-slate-50 px-4 py-3 rounded-xl border border-slate-200 text-right w-full md:w-auto">
-                    <p class="text-xs text-slate-500">Adviser</p>
-                    <p id="studentAdviserDisplay" class="font-semibold text-slate-800">Sir Bryan Fajardo</p>
+                <div class="bg-slate-50 px-5 py-3 rounded-2xl border border-slate-200 md:text-right">
+                    <p class="text-xs text-slate-500 font-semibold uppercase tracking-wider">Adviser</p>
+                    <p id="studentAdviserDisplay" class="font-bold text-slate-800">&mdash;</p>
                 </div>
             </div>
 
             <!-- Quarter Selector Tabs -->
-            <div class="flex space-x-2 overflow-x-auto pb-2">
-                <button onclick="selectQuarter(1)" id="q1Btn" class="quarter-tab px-4 py-2.5 rounded-xl font-semibold text-sm bg-blue-600 text-white shadow-sm transition">1st Term / Quarter</button>
-                <button onclick="selectQuarter(2)" id="q2Btn" class="quarter-tab px-4 py-2.5 rounded-xl font-semibold text-sm bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition">2nd Term / Quarter</button>
-                <button onclick="selectQuarter(3)" id="q3Btn" class="quarter-tab px-4 py-2.5 rounded-xl font-semibold text-sm bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition">3rd Term / Quarter</button>
+            <div class="flex gap-2 overflow-x-auto pb-1">
+                <button onclick="selectQuarter(1)" id="q1Btn" class="quarter-tab on">1st Quarter</button>
+                <button onclick="selectQuarter(2)" id="q2Btn" class="quarter-tab">2nd Quarter</button>
+                <button onclick="selectQuarter(3)" id="q3Btn" class="quarter-tab">3rd Quarter</button>
             </div>
 
             <!-- Detailed Breakdown Cards -->
@@ -153,8 +228,9 @@
     </main>
 
     <!-- Footer -->
-    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+    <footer class="py-5 text-center text-xs text-slate-500">
         <p>Student Grade Access Portal &bull; DepEd Class Record Score Tracking</p>
+        <p class="mt-1">Keep your password and activation code private.</p>
     </footer>
 
     <!-- JavaScript Application Logic -->
@@ -166,26 +242,46 @@
         let activeQuarter = 1;
 
         function switchTab(tab) {
-            const forms = {login: 'loginForm', register: 'registerForm', reset: 'resetForm'};
+            const forms = {login: 'loginForm', register: 'signupForm', code: 'registerForm', reset: 'resetForm'};
             Object.keys(forms).forEach(k => { document.getElementById(forms[k]).style.display = (k === tab ? 'block' : 'none'); });
-            const tabLoginBtn = document.getElementById('tabLoginBtn');
-            const tabRegisterBtn = document.getElementById('tabRegisterBtn');
-            const authTitle = document.getElementById('authTitle');
-            const authSubtitle = document.getElementById('authSubtitle');
-            const on = (b, c) => { b.style.color = c; b.style.borderBottom = "2px solid " + c; };
-            const off = (b) => { b.style.color = "#64748b"; b.style.borderBottom = "none"; };
-            off(tabLoginBtn); off(tabRegisterBtn);
-            if (tab === 'login') {
-                authTitle.innerText = "Mag-login sa Portal";
-                authSubtitle.innerText = "Ilagay ang LRN para makita ang detalyadong marka";
-                on(tabLoginBtn, "#2563eb");
-            } else if (tab === 'register') {
-                authTitle.innerText = "I-activate ang Account";
-                authSubtitle.innerText = "Ilagay ang LRN at activation code mula sa adviser";
-                on(tabRegisterBtn, "#059669");
-            } else {
-                authTitle.innerText = "Nakalimutan ang Password";
-                authSubtitle.innerText = "Hihingi ng reset sa adviser";
+            document.getElementById('tabLoginBtn').classList.toggle('on', tab === 'login');
+            document.getElementById('tabRegisterBtn').classList.toggle('on', tab === 'register' || tab === 'code');
+            const titles = {
+                login: ["Log in to the portal", "Enter your LRN and password to see your scores"],
+                register: ["Register as a student", "Your Subject Teacher will approve your registration"],
+                code: ["Activate with a code", "Enter your LRN and the activation code from your Subject Teacher"],
+                reset: ["Forgot your password?", "Ask your Subject Teacher for a reset"]
+            };
+            document.getElementById('authTitle').innerText = titles[tab][0];
+            document.getElementById('authSubtitle').innerText = titles[tab][1];
+        }
+
+        async function handleSignup(e) {
+            e.preventDefault();
+            const pass = document.getElementById('suPass').value;
+            if (pass !== document.getElementById('suPass2').value) { alert("The two passwords do not match."); return; }
+            const btn = document.getElementById('suBtn');
+            btn.disabled = true;
+            try {
+                const res = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: 'submitRegistration',
+                        section: document.getElementById('suSection').value,
+                        name: document.getElementById('suName').value.trim(),
+                        lrn: document.getElementById('suLrn').value.trim(),
+                        password: pass
+                    })
+                });
+                const data = await res.json();
+                alert(data.message || "Your registration could not be submitted.");
+                if (data.success) { document.getElementById('signupForm').reset(); switchTab('login'); }
+            } catch (err) {
+                console.error(err);
+                alert("Unable to connect to the server. Please try again later.");
+            } finally {
+                btn.disabled = false;
             }
         }
 
@@ -199,11 +295,11 @@
                     body: JSON.stringify({ action: 'requestReset', lrn: lrn })
                 });
                 const data = await res.json();
-                alert(data.message || "Hindi naipadala ang kahilingan.");
+                alert(data.message || "Your request could not be sent.");
                 if (data.success) { document.getElementById('resetForm').reset(); switchTab('login'); }
             } catch (err) {
                 console.error(err);
-                alert("Hindi makakonekta sa server. Subukan muli mamaya.");
+                alert("Unable to connect to the server. Please try again later.");
             }
         }
 
@@ -226,11 +322,11 @@
                     if (!currentStudent.grades) currentStudent.grades = { 1: null, 2: null, 3: null };
                     showDashboard();
                 } else {
-                    alert(data.message || "Maling LRN o Password.");
+                    alert(data.message || "Incorrect LRN or password.");
                 }
             } catch (err) {
                 console.error(err);
-                alert("Hindi makakonekta sa server. Subukan muli mamaya.");
+                alert("Unable to connect to the server. Please try again later.");
             }
         }
 
@@ -238,7 +334,7 @@
             e.preventDefault();
             const pass = document.getElementById('regPass').value;
             if (pass !== document.getElementById('regPass2').value) {
-                alert("Hindi magkapareho ang dalawang password.");
+                alert("The two passwords do not match.");
                 return;
             }
             const lrn = document.getElementById('regLrn').value.trim();
@@ -250,28 +346,38 @@
                 });
                 const data = await res.json();
                 if (data.success) {
-                    alert("Na-activate na ang account. Maaari ka nang mag-login.");
+                    alert("Your account is activated. You can now log in.");
                     document.getElementById('registerForm').reset();
                     switchTab('login');
                     document.getElementById('loginLrn').value = lrn;
                 } else {
-                    alert(data.message || "Hindi nagtagumpay ang activation.");
+                    alert(data.message || "Activation was unsuccessful.");
                 }
             } catch (err) {
                 console.error(err);
-                alert("Hindi makakonekta sa server. Subukan muli mamaya.");
+                alert("Unable to connect to the server. Please try again later.");
             }
+        }
+
+        function initialsOf(name) {
+            const s = String(name || '').trim();
+            if (!s) return '--';
+            const parts = s.split(',');
+            const last = (parts[0] || '').trim(), first = (parts[1] || '').trim();
+            const a = (first || last).charAt(0), b = first ? last.charAt(0) : (last.split(' ')[1] || '').charAt(0);
+            return (a + b).toUpperCase() || '--';
         }
 
         async function showDashboard() {
             document.getElementById('authView').classList.add('hidden');
             document.getElementById('dashboardView').classList.remove('hidden');
-            document.getElementById('navLogoutBtn').classList.remove('hidden');
+            document.getElementById('navLogoutBtn').classList.remove('hidden'); document.getElementById('navLogoutBtn').classList.add('flex');
 
             document.getElementById('studentNameDisplay').innerText = currentStudent.name;
             document.getElementById('studentLrnDisplay').innerText = currentStudent.lrn;
             document.getElementById('studentGradeSec').innerText = `${currentStudent.gradeLevel} - ${currentStudent.section}`;
-            document.getElementById('studentAdviserDisplay').innerText = currentStudent.adviser;
+            document.getElementById('studentAdviserDisplay').innerText = currentStudent.adviser || '\u2014';
+            document.getElementById('studentInitials').innerText = initialsOf(currentStudent.name);
 
             await fetchStudentGrades(currentStudent.lrn, activeQuarter);
         }
@@ -279,9 +385,9 @@
         async function fetchStudentGrades(lrn, term) {
             const container = document.getElementById('breakdownContainer');
             container.innerHTML = `
-                <div class="bg-white rounded-2xl shadow-sm p-12 text-center text-slate-400 border border-slate-100">
+                <div class="bg-white rounded-3xl shadow-md p-12 text-center border border-slate-100">
                     <i class="fa-solid fa-spinner fa-spin text-4xl mb-3 text-blue-600"></i>
-                    <p class="font-medium text-slate-600">Kina-karga ang mga marka mula sa database...</p>
+                    <p class="font-semibold text-slate-600">Loading your scores&hellip;</p>
                 </div>`;
 
             try {
@@ -300,22 +406,22 @@
                     const parsed = parseRowToGrades(data.scoresData, data.hpsData);
                     currentStudent.grades[term] = parsed;
                     if (!parsed) {
-                        currentStudent.gradeErrors[term] = "Hindi mabasa ang class record para sa term na ito. Makipag-ugnayan sa iyong adviser.";
+                        currentStudent.gradeErrors[term] = "We could not read the class record for this quarter. Please contact your Subject Teacher.";
                     }
                 } else if (data.code === 'SESSION') {
                     logout();
-                    alert(data.message || "Nag-expire ang session. Mag-login muli.");
+                    alert(data.message || "Your session has expired. Please log in again.");
                     return;
                 } else {
                     currentStudent.grades[term] = null;
-                    currentStudent.gradeErrors[term] = data.message || "Walang nakuhang marka mula sa server.";
+                    currentStudent.gradeErrors[term] = data.message || "No scores were returned by the server.";
                 }
             } catch (err) {
                 console.log("Error fetching grades: ", err);
                 if (!currentStudent.grades) currentStudent.grades = {};
                 if (!currentStudent.gradeErrors) currentStudent.gradeErrors = {};
                 currentStudent.grades[term] = null;
-                currentStudent.gradeErrors[term] = "Hindi makakonekta sa server. Subukan muli mamaya.";
+                currentStudent.gradeErrors[term] = "Unable to connect to the server. Please try again later.";
             }
 
             renderBreakdown();
@@ -413,19 +519,58 @@
             document.getElementById('loginPass').value = '';
             document.getElementById('dashboardView').classList.add('hidden');
             document.getElementById('authView').classList.remove('hidden');
-            document.getElementById('navLogoutBtn').classList.add('hidden');
+            document.getElementById('navLogoutBtn').classList.add('hidden'); document.getElementById('navLogoutBtn').classList.remove('flex');
         }
 
         async function selectQuarter(q) {
             activeQuarter = q;
-            document.querySelectorAll('.quarter-tab').forEach((btn, idx) => {
-                if (idx + 1 === q) {
-                    btn.className = "quarter-tab px-4 py-2.5 rounded-xl font-semibold text-sm bg-blue-600 text-white shadow-sm transition";
-                } else {
-                    btn.className = "quarter-tab px-4 py-2.5 rounded-xl font-semibold text-sm bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition";
-                }
-            });
+            document.querySelectorAll('.quarter-tab').forEach((btn, idx) => btn.classList.toggle('on', idx + 1 === q));
             await fetchStudentGrades(currentStudent.lrn, activeQuarter);
+        }
+
+        // DepEd descriptors for the transmuted grade
+        function descriptorOf(g) {
+            if (g >= 90) return 'Outstanding';
+            if (g >= 85) return 'Very Satisfactory';
+            if (g >= 80) return 'Satisfactory';
+            if (g >= 75) return 'Fairly Satisfactory';
+            return 'Did Not Meet Expectations';
+        }
+
+        function scoreRow(label, sc, max) {
+            if (sc === null || sc === undefined) {
+                return `<div class="py-2.5 border-b border-slate-100 last:border-0 flex justify-between text-sm">
+                            <span class="text-slate-600 font-medium">${esc(label)}</span>
+                            <span class="text-slate-400 font-medium">Not yet</span>
+                        </div>`;
+            }
+            const pct = max > 0 ? Math.max(0, Math.min(100, Math.round(sc / max * 100))) : 0;
+            const color = pct >= 75 ? '#10b981' : (pct >= 50 ? '#f59e0b' : '#f43f5e');
+            return `<div class="py-2.5 border-b border-slate-100 last:border-0">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-600 font-medium">${esc(label)}</span>
+                            <span class="font-bold text-slate-800">${esc(sc)} / ${esc(max)}</span>
+                        </div>
+                        <div class="bar mt-1.5"><i style="width:${pct}%;background:${color}"></i></div>
+                    </div>`;
+        }
+
+        function statRow(label, value) {
+            return `<div class="flex justify-between"><span class="text-slate-500">${label}</span> <span class="font-bold text-slate-800">${value}</span></div>`;
+        }
+
+        function compCard(accent, icon, title, wsLabel, rowsHtml, footHtml) {
+            return `
+                <div class="bg-white rounded-3xl shadow-lg shadow-blue-950/5 p-5 border border-slate-100 border-t-4 ${accent.border} flex flex-col justify-between fade-up">
+                    <div>
+                        <div class="flex justify-between items-center pb-3 border-b border-slate-100">
+                            <h4 class="font-extrabold text-slate-800 text-sm flex items-center gap-2"><i class="fa-solid ${icon} ${accent.text}"></i> ${title}</h4>
+                            <span class="text-xs font-bold ${accent.chip} px-2.5 py-1 rounded-full">WS: ${esc(wsLabel)}</span>
+                        </div>
+                        <div class="mt-2">${rowsHtml}</div>
+                    </div>
+                    <div class="mt-4 bg-slate-50 p-3.5 rounded-2xl text-xs space-y-1.5">${footHtml}</div>
+                </div>`;
         }
 
         function renderBreakdown() {
@@ -435,124 +580,67 @@
             const termData = (currentStudent && currentStudent.grades && currentStudent.grades[activeQuarter]) ? currentStudent.grades[activeQuarter] : null;
 
             if (!termData || !termData.ww || !termData.pt || !termData.st) {
+                const err = (currentStudent && currentStudent.gradeErrors) ? currentStudent.gradeErrors[activeQuarter] : null;
                 container.innerHTML = `
-                    <div class="bg-white rounded-2xl shadow-sm p-12 text-center text-slate-400 border border-slate-100">
-                        <i class="fa-solid fa-folder-open text-4xl mb-3 text-slate-300"></i>
-                        <p class="font-medium text-slate-600">Wala pang nakatalang marka para sa Term/Quarter na ito.</p>
-                        <p class="text-xs text-slate-400 mt-1">Lalabas dito ang iyong bawat Written Work, Performance Task, at Exam kapag na-encode na ng guro.</p>
-                        ${(currentStudent && currentStudent.gradeErrors && currentStudent.gradeErrors[activeQuarter]) ? `<p class="text-xs text-rose-500 mt-4 max-w-xl mx-auto bg-rose-50 border border-rose-100 rounded-lg p-3 text-left"><i class="fa-solid fa-triangle-exclamation"></i> Detalye ng problema: ${esc(currentStudent.gradeErrors[activeQuarter])}</p>` : ''}
+                    <div class="bg-white rounded-3xl shadow-md p-10 sm:p-14 text-center border border-slate-100 fade-up">
+                        <div class="w-16 h-16 mx-auto rounded-2xl bg-slate-100 grid place-items-center mb-4"><i class="fa-solid fa-folder-open text-2xl text-slate-400"></i></div>
+                        <p class="font-bold text-slate-700 text-lg">No scores recorded for this quarter yet</p>
+                        <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">Your Written Work, Performance Tasks and Exams will appear here once your teacher has encoded them.</p>
+                        ${err ? `<p class="text-xs text-rose-600 mt-5 max-w-xl mx-auto bg-rose-50 border border-rose-100 rounded-xl p-3 text-left"><i class="fa-solid fa-triangle-exclamation"></i> Details: ${esc(err)}</p>` : ''}
                     </div>`;
                 return;
             }
 
-            const ww = termData.ww;
-            const pt = termData.pt;
-            const st = termData.st;
+            const ww = termData.ww, pt = termData.pt, st = termData.st;
             const termGrade = termData.termGrade;
+            const hasGrade = (typeof termGrade === 'number') && isFinite(termGrade);
+            const passed = hasGrade && termGrade >= 75;
 
-            const fmtScore = (sc, max) => (sc !== null && sc !== undefined) ? `${sc} / ${max}` : `Wala pa`;
-
-            let wwHtml = '';
-            ww.scores.forEach((sc, i) => {
-                const max = ww.max[i] || 0;
-                wwHtml += `
-                    <div class="flex justify-between items-center py-2 border-b border-slate-100 text-sm">
-                        <span class="text-slate-600 font-medium">Written Work #${i + 1}</span>
-                        <span class="text-slate-800 font-semibold">${fmtScore(sc, max)}</span>
-                    </div>`;
-            });
-
-            let ptHtml = '';
-            pt.scores.forEach((sc, i) => {
-                const max = pt.max[i] || 0;
-                ptHtml += `
-                    <div class="flex justify-between items-center py-2 border-b border-slate-100 text-sm">
-                        <span class="text-slate-600 font-medium">Performance Task #${i + 1}</span>
-                        <span class="text-slate-800 font-semibold">${fmtScore(sc, max)}</span>
-                    </div>`;
-            });
-
+            const wwHtml = ww.scores.map((sc, i) => scoreRow('Written Work #' + (i + 1), sc, ww.max[i] || 0)).join('');
+            const ptHtml = pt.scores.map((sc, i) => scoreRow('Performance Task #' + (i + 1), sc, pt.max[i] || 0)).join('');
+            const stHtml = scoreRow('ST1 (30%)', st.st1.score, st.st1.max) + scoreRow('ST2 (30%)', st.st2.score, st.st2.max) + scoreRow('Term Exam (40%)', st.te.score, st.te.max);
             const teMissing = (st.te.score === null);
 
+            const C = 364.4;                                          // circumference of the ring (r = 58)
+            const offset = hasGrade ? (C * (1 - Math.max(0, Math.min(100, termGrade)) / 100)).toFixed(1) : C;
+            const ringColor = !hasGrade ? '#94a3b8' : (passed ? '#34d399' : '#fb7185');
+
             container.innerHTML = `
-                <div class="bg-gradient-to-r from-blue-900 to-indigo-800 rounded-2xl p-6 text-white shadow-lg flex flex-col md:flex-row justify-between items-center gap-6">
-                    <div>
-                        <span class="bg-blue-700/60 text-blue-200 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider">${esc(termData.subject || 'Araling Panlipunan')}</span>
-                        <h3 class="text-xl font-bold mt-2">Kasalukuyang Summary ng Marka</h3>
-                        <p class="text-xs text-blue-200 mt-1">Computed Initial Grade: <span class="font-mono font-bold text-white">${termData.initialGrade}</span></p>
-                        ${teMissing ? `<p class="text-xs text-amber-300 mt-1"><i class="fa-solid fa-circle-info"></i> Hindi pa kasama ang Term Exam sa kasalukuyang marka.</p>` : ''}
+                <div class="rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-blue-950/20 flex flex-col md:flex-row justify-between items-center gap-6 fade-up" style="background:linear-gradient(135deg,#0b2150,#1e40af 60%,#4338ca)">
+                    <div class="text-center md:text-left">
+                        <span class="inline-block bg-white/15 text-blue-100 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">${esc(termData.subject || 'Araling Panlipunan')}</span>
+                        <h3 class="text-2xl font-extrabold mt-3">Current Grade Summary</h3>
+                        <p class="text-sm text-blue-200 mt-1">Computed Initial Grade: <span class="font-mono font-bold text-white">${esc(termData.initialGrade)}</span></p>
+                        ${teMissing ? `<p class="text-xs text-amber-300 mt-2"><i class="fa-solid fa-circle-info"></i> The Term Exam is not yet included in the current grade.</p>` : ''}
                     </div>
-                    <div class="bg-white/10 backdrop-blur border border-white/20 rounded-2xl px-8 py-4 text-center">
-                        <p class="text-xs uppercase tracking-wider text-blue-200 font-medium">Transmuted Term Grade</p>
-                        <p class="text-4xl font-extrabold mt-1 ${termGrade >= 75 ? 'text-emerald-300' : 'text-rose-300'}">${termGrade}</p>
-                        <span class="text-xs font-semibold ${termGrade >= 75 ? 'text-emerald-200' : 'text-rose-200'}">${termGrade >= 75 ? 'PASSED' : 'AT-RISK / FAILED'}</span>
+                    <div class="flex items-center gap-5">
+                        <div class="relative w-36 h-36">
+                            <svg viewBox="0 0 140 140" class="w-36 h-36 -rotate-90">
+                                <circle cx="70" cy="70" r="58" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="12"/>
+                                <circle class="ring-arc" cx="70" cy="70" r="58" fill="none" stroke="${ringColor}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${offset}"/>
+                            </svg>
+                            <div class="absolute inset-0 grid place-items-center text-center">
+                                <div>
+                                    <p class="text-4xl font-extrabold leading-none">${hasGrade ? esc(termGrade) : '&mdash;'}</p>
+                                    <p class="text-[10px] uppercase tracking-wider text-blue-200 mt-1">Term Grade</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="inline-block text-xs font-extrabold px-3 py-1 rounded-full ${!hasGrade ? 'bg-slate-500/40 text-slate-100' : (passed ? 'bg-emerald-400/20 text-emerald-200' : 'bg-rose-400/20 text-rose-200')}">${!hasGrade ? 'NO GRADE YET' : (passed ? 'PASSED' : 'AT RISK')}</span>
+                            <p class="text-sm font-semibold mt-2 max-w-[9rem] leading-snug">${hasGrade ? descriptorOf(termGrade) : 'Waiting for your teacher'}</p>
+                            <p class="text-[11px] text-blue-200 mt-1">Transmuted grade</p>
+                        </div>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <!-- Written Work -->
-                    <div class="bg-white rounded-2xl shadow-md p-5 border border-slate-100 flex flex-col justify-between">
-                        <div>
-                            <div class="flex justify-between items-center pb-3 border-b border-slate-200">
-                                <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
-                                    <i class="fa-solid fa-pen-to-square text-blue-600"></i> Written Work (20%)
-                                </h4>
-                                <span class="text-xs font-bold bg-blue-50 text-blue-700 px-2 py-1 rounded">WS: ${ww.ws}</span>
-                            </div>
-                            <div class="mt-3 space-y-1">${wwHtml}</div>
-                        </div>
-                        <div class="mt-4 pt-3 border-t border-slate-100 bg-slate-50 p-3 rounded-xl text-xs space-y-1">
-                            <div class="flex justify-between"><span class="text-slate-500">Total Raw Score:</span> <span class="font-bold text-slate-800">${ww.totalRaw} / ${ww.totalMax}</span></div>
-                            <div class="flex justify-between"><span class="text-slate-500">Percentage Score (PS):</span> <span class="font-bold text-slate-800">${ww.ps}%</span></div>
-                        </div>
-                    </div>
-
-                    <!-- Performance Task -->
-                    <div class="bg-white rounded-2xl shadow-md p-5 border border-slate-100 flex flex-col justify-between">
-                        <div>
-                            <div class="flex justify-between items-center pb-3 border-b border-slate-200">
-                                <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
-                                    <i class="fa-solid fa-list-check text-emerald-600"></i> Performance Task (50%)
-                                </h4>
-                                <span class="text-xs font-bold bg-emerald-50 text-emerald-700 px-2 py-1 rounded">WS: ${pt.ws}</span>
-                            </div>
-                            <div class="mt-3 space-y-1">${ptHtml}</div>
-                        </div>
-                        <div class="mt-4 pt-3 border-t border-slate-100 bg-slate-50 p-3 rounded-xl text-xs space-y-1">
-                            <div class="flex justify-between"><span class="text-slate-500">Total Raw Score:</span> <span class="font-bold text-slate-800">${pt.totalRaw} / ${pt.totalMax}</span></div>
-                            <div class="flex justify-between"><span class="text-slate-500">Percentage Score (PS):</span> <span class="font-bold text-slate-800">${pt.ps}%</span></div>
-                        </div>
-                    </div>
-
-                    <!-- Tests & Exams -->
-                    <div class="bg-white rounded-2xl shadow-md p-5 border border-slate-100 flex flex-col justify-between">
-                        <div>
-                            <div class="flex justify-between items-center pb-3 border-b border-slate-200">
-                                <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
-                                    <i class="fa-solid fa-file-signature text-amber-600"></i> Tests & Exams (30%)
-                                </h4>
-                                <span class="text-xs font-bold bg-amber-50 text-amber-700 px-2 py-1 rounded">WS: ${st.ws}</span>
-                            </div>
-                            <div class="mt-3 space-y-2 text-sm">
-                                <div class="flex justify-between items-center py-1.5 border-b border-slate-100">
-                                    <span class="text-slate-600 font-medium">ST1 (30%)</span>
-                                    <span class="font-semibold text-slate-800">${fmtScore(st.st1.score, st.st1.max)}</span>
-                                </div>
-                                <div class="flex justify-between items-center py-1.5 border-b border-slate-100">
-                                    <span class="text-slate-600 font-medium">ST2 (30%)</span>
-                                    <span class="font-semibold text-slate-800">${fmtScore(st.st2.score, st.st2.max)}</span>
-                                </div>
-                                <div class="flex justify-between items-center py-1.5 border-b border-slate-100">
-                                    <span class="text-slate-600 font-medium">Term Exam (40%)</span>
-                                    <span class="font-semibold text-slate-800">${fmtScore(st.te.score, st.te.max)}</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="mt-4 pt-3 border-t border-slate-100 bg-slate-50 p-3 rounded-xl text-xs space-y-1">
-                            <div class="flex justify-between"><span class="text-slate-500">Total Score Sum:</span> <span class="font-bold text-slate-800">${st.totalScoreSum} / ${st.totalMax}</span></div>
-                            <div class="flex justify-between"><span class="text-slate-500">Percentage Score (PS):</span> <span class="font-bold text-slate-800">${st.ps}%</span></div>
-                        </div>
-                    </div>
+                    ${compCard({border:'border-t-blue-500', text:'text-blue-600', chip:'bg-blue-50 text-blue-700'}, 'fa-pen-to-square', 'Written Work (20%)', ww.ws, wwHtml,
+                        statRow('Total Raw Score:', esc(ww.totalRaw) + ' / ' + esc(ww.totalMax)) + statRow('Percentage Score (PS):', esc(ww.ps) + '%'))}
+                    ${compCard({border:'border-t-emerald-500', text:'text-emerald-600', chip:'bg-emerald-50 text-emerald-700'}, 'fa-list-check', 'Performance Task (50%)', pt.ws, ptHtml,
+                        statRow('Total Raw Score:', esc(pt.totalRaw) + ' / ' + esc(pt.totalMax)) + statRow('Percentage Score (PS):', esc(pt.ps) + '%'))}
+                    ${compCard({border:'border-t-amber-500', text:'text-amber-600', chip:'bg-amber-50 text-amber-700'}, 'fa-file-signature', 'Tests &amp; Exams (30%)', st.ws, stHtml,
+                        statRow('Total Score Sum:', esc(st.totalScoreSum) + ' / ' + esc(st.totalMax)) + statRow('Percentage Score (PS):', esc(st.ps) + '%'))}
                 </div>
             `;
         }
