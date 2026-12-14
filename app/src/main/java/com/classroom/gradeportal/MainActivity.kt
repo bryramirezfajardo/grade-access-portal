@@ -32,7 +32,13 @@ class MainActivity : Activity() {
                 return true
             }
         }
-        if (savedInstanceState == null) web.loadUrl(START_URL) else web.restoreState(savedInstanceState)
+        // Palaging kunin ang pinakabagong bersyon ng website tuwing bubuksan ang app
+        if (savedInstanceState == null) {
+            web.clearCache(true)
+            web.loadUrl(START_URL)
+        } else {
+            web.restoreState(savedInstanceState)
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
