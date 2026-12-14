@@ -196,6 +196,60 @@
             </div>
         </div>
 
+
+        <p id="teacherLinkRow" class="text-center mt-4"><a href="#" onclick="showTeacher();return false;" class="text-xs font-semibold text-slate-500 hover:text-blue-700"><i class="fa-solid fa-chalkboard-user mr-1"></i>Teacher access</a></p>
+
+        <!-- TEACHER VIEW -->
+        <div id="teacherView" class="hidden max-w-4xl mx-auto fade-up">
+            <!-- teacher login -->
+            <div id="tLogin" class="bg-white rounded-3xl shadow-2xl shadow-blue-950/25 p-6 sm:p-9 max-w-md mx-auto">
+                <h2 class="text-2xl font-extrabold text-slate-800 mb-1">Teacher access</h2>
+                <p class="text-sm text-slate-500 mb-5">For the Subject Teacher only.</p>
+                <form onsubmit="teacherLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="lbl" for="tPass">Teacher password</label>
+                        <input type="password" id="tPass" required maxlength="100" autocomplete="off" class="field noicon">
+                    </div>
+                    <button type="submit" id="tBtn" class="btn-primary">Log in</button>
+                    <p class="text-center text-sm"><a href="#" onclick="hideTeacher();return false;" class="text-slate-500 font-semibold hover:underline">Back to student login</a></p>
+                </form>
+            </div>
+
+            <!-- teacher dashboard -->
+            <div id="tDash" class="hidden space-y-5">
+                <div class="flex items-center justify-between gap-3 flex-wrap">
+                    <h2 class="text-2xl font-extrabold text-white">Teacher dashboard</h2>
+                    <div class="flex gap-2">
+                        <button onclick="loadTeacher()" class="bg-white/15 hover:bg-white/25 border border-white/25 text-white px-4 py-2 rounded-xl text-sm font-semibold"><i class="fa-solid fa-rotate mr-1"></i>Refresh</button>
+                        <button onclick="teacherLogout()" class="bg-white/15 hover:bg-white/25 border border-white/25 text-white px-4 py-2 rounded-xl text-sm font-semibold"><i class="fa-solid fa-right-from-bracket mr-1"></i>Log out</button>
+                    </div>
+                </div>
+                <div id="tCode" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-5 text-slate-800">
+                    <p class="text-sm font-semibold">New activation code for <span id="tCodeWho"></span></p>
+                    <p id="tCodeVal" class="text-3xl font-extrabold tracking-widest my-2 select-all"></p>
+                    <p class="text-xs text-slate-600">Give this to the student privately. They use it on the Register tab under "Have an activation code?". It is shown only once.</p>
+                    <button onclick="document.getElementById('tCode').classList.add('hidden')" class="mt-3 text-sm font-semibold text-amber-800 hover:underline">Hide</button>
+                </div>
+                <div id="tStats" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+                <div class="bg-white rounded-2xl shadow-lg p-5">
+                    <h3 class="font-bold text-slate-800 mb-3"><i class="fa-solid fa-user-plus text-emerald-600 mr-2"></i>Pending registrations <span id="tRegCount" class="text-slate-400 font-semibold"></span></h3>
+                    <div id="tRegs" class="space-y-3"></div>
+                </div>
+                <div class="bg-white rounded-2xl shadow-lg p-5">
+                    <h3 class="font-bold text-slate-800 mb-3"><i class="fa-solid fa-key text-blue-600 mr-2"></i>Password reset requests <span id="tRstCount" class="text-slate-400 font-semibold"></span></h3>
+                    <div id="tRsts" class="space-y-3"></div>
+                </div>
+                <div class="bg-white rounded-2xl shadow-lg p-5">
+                    <h3 class="font-bold text-slate-800 mb-3"><i class="fa-solid fa-magnifying-glass text-slate-600 mr-2"></i>Find a student</h3>
+                    <form onsubmit="teacherSearch(event)" class="flex gap-2">
+                        <input id="tQ" maxlength="60" placeholder="Name or LRN" class="field noicon flex-1" autocomplete="off">
+                        <button class="btn-primary" style="width:auto;padding-left:1.25rem;padding-right:1.25rem">Search</button>
+                    </form>
+                    <div id="tResults" class="space-y-2 mt-3"></div>
+                </div>
+            </div>
+        </div>
+
         <!-- DASHBOARD VIEW (CLASS RECORD BREAKDOWN) -->
         <div id="dashboardView" class="hidden space-y-6">
             <!-- Student Profile Card -->
@@ -645,6 +699,124 @@
                 </div>
             `;
         }
+
+        /* ---------------- TEACHER DASHBOARD ---------------- */
+        let teacherToken = "";
+        async function api(body) {
+            const res = await fetch(SCRIPT_URL, { method: 'POST', headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+            return await res.json();
+        }
+        function showTeacher() {
+            document.getElementById('authView').classList.add('hidden');
+            document.getElementById('teacherLinkRow').classList.add('hidden');
+            document.getElementById('teacherView').classList.remove('hidden');
+        }
+        function hideTeacher() {
+            teacherToken = "";
+            document.getElementById('tPass').value = '';
+            document.getElementById('tDash').classList.add('hidden');
+            document.getElementById('tLogin').classList.remove('hidden');
+            document.getElementById('teacherView').classList.add('hidden');
+            document.getElementById('authView').classList.remove('hidden');
+            document.getElementById('teacherLinkRow').classList.remove('hidden');
+        }
+        async function teacherLogin(e) {
+            e.preventDefault();
+            const btn = document.getElementById('tBtn'); btn.disabled = true;
+            try {
+                const d = await api({ action: 'adminLogin', password: document.getElementById('tPass').value });
+                document.getElementById('tPass').value = '';
+                if (!d.success) { alert(d.message || "Login failed."); return; }
+                teacherToken = d.token;
+                document.getElementById('tLogin').classList.add('hidden');
+                document.getElementById('tDash').classList.remove('hidden');
+                await loadTeacher();
+            } catch (err) { alert("Unable to connect to the server. Please try again later."); }
+            finally { btn.disabled = false; }
+        }
+        function teacherExpired() { alert("Your session expired. Please log in again."); hideTeacher(); showTeacher(); }
+        async function teacherLogout() {
+            const t = teacherToken; hideTeacher();
+            if (t) api({ action: 'adminLogout', token: t }).catch(() => {});
+        }
+        function statBox(label, val, color) {
+            return `<div class="bg-white rounded-2xl shadow-lg p-4"><p class="text-xs font-semibold uppercase tracking-wider text-slate-500">${esc(label)}</p><p class="text-3xl font-extrabold ${color}">${esc(val)}</p></div>`;
+        }
+        function checkBadge(c) {
+            const t = String(c || '');
+            const cls = t === 'MATCH' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800';
+            return `<span class="text-xs font-bold px-2 py-0.5 rounded-full ${cls}">${esc(t || 'NO CHECK')}</span>`;
+        }
+        function actBtns(kind, r, lrn) {
+            const a = `data-kind="${esc(kind)}" data-row="${esc(r)}" data-lrn="${esc(lrn)}"`;
+            return `<div class="flex gap-2"><button ${a} data-dec="approve" class="tact px-4 py-2 rounded-xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700">Approve</button>
+                    <button ${a} data-dec="deny" class="tact px-4 py-2 rounded-xl text-sm font-bold bg-slate-200 text-slate-700 hover:bg-slate-300">Deny</button></div>`;
+        }
+        async function loadTeacher() {
+            try {
+                const d = await api({ action: 'adminData', token: teacherToken });
+                if (d.code === 'EXPIRED') return teacherExpired();
+                if (!d.success) { alert(d.message || "Could not load."); return; }
+                document.getElementById('tStats').innerHTML =
+                    statBox('Students listed', d.total, 'text-slate-800') + statBox('Registered', d.registered, 'text-emerald-600') +
+                    statBox('Pending registrations', d.registrations.length, 'text-amber-600') + statBox('Reset requests', d.resets.length, 'text-blue-600');
+                document.getElementById('tRegCount').textContent = '(' + d.registrations.length + ')';
+                document.getElementById('tRstCount').textContent = '(' + d.resets.length + ')';
+                document.getElementById('tRegs').innerHTML = d.registrations.length ? d.registrations.map(x => `
+                    <div class="border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="font-bold text-slate-800">${esc(x.name)} ${checkBadge(x.check)}</p>
+                            <p class="text-sm text-slate-500">${esc(x.section)} &middot; LRN ${esc(x.lrn)} &middot; ${esc(x.at)}</p>
+                            ${x.matched ? `<p class="text-xs text-slate-500">Class record name: ${esc(x.matched)}</p>` : ''}
+                        </div>${actBtns('reg', x.row, x.lrn)}</div>`).join('') : '<p class="text-sm text-slate-500">No pending registrations.</p>';
+                document.getElementById('tRsts').innerHTML = d.resets.length ? d.resets.map(x => `
+                    <div class="border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+                        <div><p class="font-bold text-slate-800">${esc(x.name)}</p><p class="text-sm text-slate-500">LRN ${esc(x.lrn)} &middot; ${esc(x.at)}</p></div>
+                        ${actBtns('reset', x.row, x.lrn)}</div>`).join('') : '<p class="text-sm text-slate-500">No reset requests.</p>';
+            } catch (err) { alert("Unable to connect to the server. Please try again later."); }
+        }
+        function showCode(who, code) {
+            document.getElementById('tCodeWho').textContent = who;
+            document.getElementById('tCodeVal').textContent = code;
+            document.getElementById('tCode').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        document.addEventListener('click', async (ev) => {
+            const b = ev.target.closest('button.tact'); if (!b) return;
+            const dec = b.dataset.dec;
+            if (dec === 'deny' && !confirm('Deny this request?')) return;
+            document.querySelectorAll('button.tact').forEach(x => x.disabled = true);
+            try {
+                const d = await api({ action: 'adminDecide', token: teacherToken, kind: b.dataset.kind, row: Number(b.dataset.row), lrn: b.dataset.lrn, decision: dec });
+                if (d.code === 'EXPIRED' && !d.success && d.message && /expired/i.test(d.message)) return teacherExpired();
+                if (!d.success) alert(d.message || "Action failed.");
+                else if (d.code && /^[A-Z2-9]{8}$/.test(d.code)) showCode('LRN ' + b.dataset.lrn, d.code);
+                await loadTeacher();
+            } catch (err) { alert("Unable to connect to the server. Please try again later."); }
+        });
+        async function teacherSearch(e) {
+            e.preventDefault();
+            const box = document.getElementById('tResults');
+            try {
+                const d = await api({ action: 'adminSearch', token: teacherToken, q: document.getElementById('tQ').value });
+                if (d.code === 'EXPIRED') return teacherExpired();
+                if (!d.success) { box.innerHTML = `<p class="text-sm text-slate-500">${esc(d.message)}</p>`; return; }
+                box.innerHTML = d.results.length ? d.results.map(x => `
+                    <div class="border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+                        <div><p class="font-semibold text-slate-800">${esc(x.name)}</p><p class="text-xs text-slate-500">${esc(x.section)} &middot; LRN ${esc(x.lrn)} &middot; ${x.registered ? 'Registered' : 'Not registered'}</p></div>
+                        <button data-lrn="${esc(x.lrn)}" class="tres px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-50 text-blue-700 hover:bg-blue-100">Reset password</button>
+                    </div>`).join('') : '<p class="text-sm text-slate-500">No students found.</p>';
+            } catch (err) { alert("Unable to connect to the server. Please try again later."); }
+        }
+        document.addEventListener('click', async (ev) => {
+            const b = ev.target.closest('button.tres'); if (!b) return;
+            if (!confirm('Reset the password of LRN ' + b.dataset.lrn + '? Their current password will stop working.')) return;
+            try {
+                const d = await api({ action: 'adminReset', token: teacherToken, lrn: b.dataset.lrn });
+                if (d.code === 'EXPIRED') return teacherExpired();
+                if (!d.success) alert(d.message || "Action failed."); else showCode('LRN ' + b.dataset.lrn, d.code);
+            } catch (err) { alert("Unable to connect to the server. Please try again later."); }
+        });
     </script>
 </body>
 </html>
